@@ -1,1 +1,302 @@
 
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SK Website Maker</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#0b1020;
+ color:white;
+}
+header{
+ background:#111827;
+ padding:17px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid #334155;
+}
+.logo{font-size:21px;font-weight:bold;color:#38bdf8}
+.container{padding:18px;max-width:1100px;margin:auto}
+h2{color:#38bdf8}
+.panel{
+ background:#151f32;
+ padding:17px;
+ border-radius:12px;
+ margin-bottom:18px;
+}
+input,textarea,select{
+ width:100%;
+ padding:12px;
+ margin:8px 0;
+ border-radius:8px;
+ border:1px solid #475569;
+ background:#0b1020;
+ color:white;
+ font-size:15px;
+}
+textarea{min-height:80px}
+button{
+ border:0;
+ padding:11px 15px;
+ border-radius:8px;
+ background:#2563eb;
+ color:white;
+ font-weight:bold;
+ margin:5px 2px;
+ cursor:pointer;
+}
+button:hover{background:#1d4ed8}
+.templates{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+}
+.template{
+ background:#24324b;
+ padding:15px;
+ border-radius:10px;
+ text-align:center;
+}
+.preview{
+ background:white;
+ color:#111827;
+ border-radius:12px;
+ overflow:hidden;
+ min-height:350px;
+}
+.hero{
+ background:linear-gradient(120deg,#2563eb,#9333ea);
+ padding:65px 15px;
+ text-align:center;
+ color:white;
+}
+.hero h1{font-size:34px}
+.hero button{background:#111827}
+.preview-content{text-align:center;padding:35px 15px}
+.status{color:#86efac;font-size:14px}
+footer{text-align:center;padding:20px;color:#94a3b8}
+@media(max-width:600px){
+ .templates{grid-template-columns:1fr}
+ .hero h1{font-size:27px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">SK Website Maker</div>
+ <span>Website Builder</span>
+</header>
+
+<div class="container">
+
+ <h2>Create Your Website</h2>
+ <p>Build your own website easily!</p>
+
+ <div class="panel">
+  <h3>1. Choose Template</h3>
+  <div class="templates">
+   <div class="template">
+    <h3>Business</h3>
+    <button onclick="choose('business')">Select</button>
+   </div>
+   <div class="template">
+    <h3>Portfolio</h3>
+    <button onclick="choose('portfolio')">Select</button>
+   </div>
+   <div class="template">
+    <h3>Gaming</h3>
+    <button onclick="choose('gaming')">Select</button>
+   </div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>2. Website Editor</h3>
+
+  <label>Website Name</label>
+  <input id="siteName" value="My Website">
+
+  <label>Main Heading</label>
+  <input id="heading" value="Welcome to My Website">
+
+  <label>Description</label>
+  <textarea id="description">Create your own beautiful website with SK Website Maker.</textarea>
+
+  <label>Button Text</label>
+  <input id="buttonText" value="Get Started">
+
+  <label>Background Color</label>
+  <input id="bgColor" type="color" value="#2563eb">
+
+  <button onclick="updatePreview()">Update Preview</button>
+  <button onclick="saveDraft()">Save Draft</button>
+  <button onclick="downloadSite()">Download Website</button>
+
+  <p class="status" id="status"></p>
+ </div>
+
+ <h2>3. Live Website Preview</h2>
+
+ <div class="preview">
+  <div class="hero" id="hero">
+   <h1 id="showHeading">Welcome to My Website</h1>
+   <p id="showDescription">Create your own beautiful website with SK Website Maker.</p>
+   <button id="showButton">Get Started</button>
+  </div>
+
+  <div class="preview-content">
+   <h2 id="showName">My Website</h2>
+   <p>Created with SK Website Maker</p>
+  </div>
+
+  <footer>Powered by SK Website Maker</footer>
+ </div>
+
+</div>
+
+<script>
+const fields = [
+ "siteName","heading","description","buttonText","bgColor"
+];
+
+function updatePreview(){
+ document.getElementById("showName").textContent =
+ document.getElementById("siteName").value;
+
+ document.getElementById("showHeading").textContent =
+ document.getElementById("heading").value;
+
+ document.getElementById("showDescription").textContent =
+ document.getElementById("description").value;
+
+ document.getElementById("showButton").textContent =
+ document.getElementById("buttonText").value;
+
+ document.getElementById("hero").style.background =
+ document.getElementById("bgColor").value;
+
+ document.getElementById("status").textContent =
+ "Preview updated successfully!";
+}
+
+function choose(type){
+ const templates = {
+  business:[
+   "My Business",
+   "Welcome to Our Business",
+   "We provide quality services.",
+   "Contact Us",
+   "#2563eb"
+  ],
+  portfolio:[
+   "My Portfolio",
+   "Hello, I am a Creator",
+   "Welcome to my personal portfolio.",
+   "View Projects",
+   "#7c3aed"
+  ],
+  gaming:[
+   "Gaming Zone",
+   "Welcome to Gaming Zone",
+   "Explore exciting gaming content.",
+   "Play Now",
+   "#dc2626"
+  ]
+ };
+
+ const data=templates[type];
+ fields.forEach((id,i)=>{
+  document.getElementById(id).value=data[i];
+ });
+ updatePreview();
+}
+
+function getData(){
+ const data={};
+ fields.forEach(id=>{
+  data[id]=document.getElementById(id).value;
+ });
+ return data;
+}
+
+function saveDraft(){
+ localStorage.setItem("skWebsiteDraft",JSON.stringify(getData()));
+ document.getElementById("status").textContent =
+ "Draft saved on this device!";
+}
+
+function loadDraft(){
+ const saved=localStorage.getItem("skWebsiteDraft");
+ if(saved){
+  const data=JSON.parse(saved);
+  fields.forEach(id=>{
+   if(data[id]!==undefined)
+   document.getElementById(id).value=data[id];
+  });
+ }
+ updatePreview();
+}
+
+function downloadSite(){
+ const d=getData();
+
+ const html=`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHTML(d.siteName)}</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;text-align:center}
+.hero{padding:90px 15px;background:${d.bgColor};color:white}
+button{padding:12px 25px;border:0;border-radius:8px}
+main{padding:40px}
+</style>
+</head>
+<body>
+<section class="hero">
+<h1>${escapeHTML(d.heading)}</h1>
+<p>${escapeHTML(d.description)}</p>
+<button>${escapeHTML(d.buttonText)}</button>
+</section>
+<main><h2>${escapeHTML(d.siteName)}</h2>
+<p>Created with SK Website Maker</p></main>
+</body></html>`;
+
+ const blob=new Blob([html],{type:"text/html"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="my-website.html";
+ a.click();
+ URL.revokeObjectURL(url);
+
+ document.getElementById("status").textContent =
+ "Website HTML downloaded!";
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+loadDraft();
+fields.forEach(id=>{
+ document.getElementById(id).addEventListener("input",updatePreview);
+});
+</script>
+
+</body>
+</html>
+
